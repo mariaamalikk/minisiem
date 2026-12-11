@@ -1,0 +1,20 @@
+===== MINI SIEM INCIDENT REPORT =====
+
+-- Summary --
+Events loaded: 20
+Rules loaded: 4
+Alerts raised: 4
+
+-- Alerts --
+[CRITICAL] 02:15:02 TAKEOVER 203.0.113.7 admin (3 failed logins within 120 s then a successful login)
+[HIGH] 02:14:41 BRUTE_FORCE 203.0.113.7 admin (3 failed logins within 60 s)
+[MEDIUM] 10:30:06 PORT_SCAN 198.51.100.4 - (connected to 5 distinct ports within 10 s)
+[LOW] 02:15:02 OFF_HOURS 203.0.113.7 admin (login at hour 2, within off-hours window 0-5)
+
+-- Risk table --
+IP                ALERTS  SCORE   STATUS
+203.0.113.7       3       16      BLOCKED
+198.51.100.4      1       3       monitored
+
+-- Blocklist --
+203.0.113.7

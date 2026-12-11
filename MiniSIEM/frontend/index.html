@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini SIEM — Security Event Log Analyser</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <h1>Mini SIEM</h1>
+            <span class="version-pill">Interactive Console</span>
+          </div>
+          <p class="subtitle">Security Event Log Analyser &amp; Incident Correlator</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="engine-badge" id="engine-badge" title="Powered directly by the compiled C++ siem.exe CLI">
+          <span class="dot"></span>
+          <span id="engine-badge-text">C++ Engine Ready</span>
+        </span>
+        <button id="btn-guide" class="btn btn-ghost btn-sm" type="button" title="Learn how Mini SIEM detects threats">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          Quick Guide
+        </button>
+        <button id="btn-theme" class="btn btn-ghost btn-sm" type="button" title="Toggle Light / Dark theme" aria-label="Toggle color theme">
+          <svg id="theme-icon-sun" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg id="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span id="theme-label">Dark</span>
+        </button>
+        <button id="btn-export" class="btn btn-secondary" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          Export Report
+        </button>
+        <button id="btn-run" class="btn btn-primary" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Run Detection
+        </button>
+      </div>
+    </header>
+
+    <!-- Beginner-Friendly 3-Step Workflow Guide -->
+    <section class="card workflow-banner" id="workflow-banner" aria-label="Getting Started Steps">
+      <div class="workflow-head">
+        <div class="workflow-title">
+          <span class="spark-badge">Start Here</span>
+          <span>How to analyse logs in 3 simple steps</span>
+        </div>
+        <button id="btn-toggle-workflow" class="btn btn-ghost btn-xs" type="button">Hide Guide</button>
+      </div>
+      <div class="workflow-steps" id="workflow-steps">
+        <div class="step-card" id="step-1">
+          <span class="step-num">1</span>
+          <div class="step-body">
+            <strong>Pick Log &amp; Rules</strong>
+            <span id="step-1-desc">Choose or upload a <code>.csv</code> log and <code>.txt</code> rules below.</span>
+          </div>
+        </div>
+        <div class="step-arrow" aria-hidden="true">&rarr;</div>
+        <button class="step-card step-action" id="step-2" type="button">
+          <span class="step-num">2</span>
+          <div class="step-body">
+            <strong>Scan for Threats</strong>
+            <span id="step-2-desc">Click <em>Run Detection</em> to correlate events against rules.</span>
+          </div>
+        </button>
+        <div class="step-arrow" aria-hidden="true">&rarr;</div>
+        <button class="step-card step-action" id="step-3" type="button">
+          <span class="step-num">3</span>
+          <div class="step-body">
+            <strong>Inspect &amp; Export</strong>
+            <span id="step-3-desc">Click any alert or IP to investigate its timeline, then export.</span>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- Data Sources Bar -->
+    <section class="source-bar card" aria-label="Log and Rule Sources">
+      <div class="source-group">
+        <label for="select-events">Events Log (.csv)</label>
+        <div class="source-controls">
+          <select id="select-events"></select>
+          <label class="btn btn-ghost btn-sm upload-label" title="Upload your own CSV event log">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Upload CSV
+            <input id="upload-events" type="file" accept=".csv,.txt" hidden />
+          </label>
+        </div>
+        <span id="events-status" class="source-hint"></span>
+      </div>
+
+      <div class="source-divider" aria-hidden="true"></div>
+
+      <div class="source-group">
+        <label for="select-rules">Detection Rules (.txt)</label>
+        <div class="source-controls">
+          <select id="select-rules"></select>
+          <label class="btn btn-ghost btn-sm upload-label" title="Upload your own rules file">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Upload Rules
+            <input id="upload-rules" type="file" accept=".txt" hidden />
+          </label>
+        </div>
+        <span id="rules-status" class="source-hint"></span>
+      </div>
+    </section>
+
+    <!-- Toast / Notification Banner -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- KPI Summary Cards -->
+    <section class="kpi-grid" aria-label="Summary Metrics">
+      <button class="kpi-card kpi-blue" data-jump="events" type="button">
+        <div class="kpi-top">
+          <span class="kpi-label">Events Loaded</span>
+          <span class="kpi-icon kpi-icon-blue" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          </span>
+        </div>
+        <span id="kpi-events" class="kpi-value">0</span>
+        <span id="kpi-events-sub" class="kpi-sub">Click to browse logs</span>
+      </button>
+
+      <button class="kpi-card kpi-amber" data-jump="overview" type="button">
+        <div class="kpi-top">
+          <span class="kpi-label">Alerts Raised</span>
+          <span class="kpi-icon kpi-icon-amber" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </span>
+        </div>
+        <span id="kpi-alerts" class="kpi-value">0</span>
+        <span id="kpi-alerts-sub" class="kpi-sub">No alerts yet</span>
+      </button>
+
+      <button class="kpi-card kpi-red" data-jump="overview" type="button">
+        <div class="kpi-top">
+          <span class="kpi-label">Blocked IPs</span>
+          <span class="kpi-icon kpi-icon-red" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+          </span>
+        </div>
+        <span id="kpi-blocked" class="kpi-value">0</span>
+        <span id="kpi-blocked-sub" class="kpi-sub">Risk score &ge; 10</span>
+      </button>
+
+      <button class="kpi-card kpi-green" data-jump="rules" type="button">
+        <div class="kpi-top">
+          <span class="kpi-label">Active Rules</span>
+          <span class="kpi-icon kpi-icon-green" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          </span>
+        </div>
+        <span id="kpi-rules" class="kpi-value">0</span>
+        <span id="kpi-rules-sub" class="kpi-sub">Click to edit rules</span>
+      </button>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs" role="tablist" aria-label="Workspace Views">
+      <button class="tab active" data-tab="overview" role="tab" aria-selected="true" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Alerts &amp; Risk
+        <span id="tab-badge-alerts" class="tab-badge">0</span>
+      </button>
+      <button class="tab" data-tab="heatmap" role="tab" aria-selected="false" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Activity Heatmap
+      </button>
+      <button class="tab" data-tab="events" role="tab" aria-selected="false" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        Events Explorer
+        <span id="tab-badge-events" class="tab-badge">0</span>
+      </button>
+      <button class="tab" data-tab="rules" role="tab" aria-selected="false" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Rules &amp; Report
+      </button>
+    </nav>
+
+    <main>
+      <!-- TAB 1: Overview (Alerts + Risk & Blocklist) -->
+      <section id="tab-overview" class="tab-panel active">
+        <div class="two-col">
+          <!-- Alerts Panel -->
+          <div class="card panel">
+            <div class="panel-header">
+              <div>
+                <h2>Security Alerts</h2>
+                <p class="panel-desc">Sorted by severity, then earliest time. Click <strong>Investigate</strong> or any IP for full details.</p>
+              </div>
+              <div class="filter-pills" id="severity-filters">
+                <button class="pill active" data-sev="ALL" type="button">All</button>
+                <button class="pill" data-sev="CRITICAL" type="button">Critical</button>
+                <button class="pill" data-sev="HIGH" type="button">High</button>
+                <button class="pill" data-sev="MEDIUM" type="button">Medium</button>
+                <button class="pill" data-sev="LOW" type="button">Low</button>
+              </div>
+            </div>
+
+            <!-- Interactive Severity Breakdown Bar -->
+            <div id="severity-bar-wrap" class="severity-bar-wrap hidden" aria-label="Alert Severity Breakdown">
+              <div id="severity-bar" class="severity-bar"></div>
+              <div id="severity-legend" class="severity-legend"></div>
+            </div>
+
+            <div id="alerts-list" class="alerts-list"></div>
+          </div>
+
+          <!-- Risk Scores & Blocklist Panel -->
+          <div class="card panel">
+            <div class="panel-header">
+              <div>
+                <h2>Risk Scores &amp; Blocklist</h2>
+                <p class="panel-desc">Points: <code>LOW +1</code>, <code>MED +3</code>, <code>HIGH +5</code>, <code>CRIT +10</code>. Score <strong>10+</strong> auto-blocks into <code>blocklist.txt</code>.</p>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>IP Address</th>
+                    <th>Alerts</th>
+                    <th>Risk Score</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="risk-tbody"></tbody>
+              </table>
+            </div>
+
+            <div class="blocklist-box">
+              <div class="blocklist-header">
+                <h3>Blocked IPs (<code>blocklist.txt</code>)</h3>
+                <span id="blocklist-note" class="muted"></span>
+              </div>
+              <div id="blocklist-chips" class="chip-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: Activity Heatmap -->
+      <section id="tab-heatmap" class="tab-panel">
+        <div class="card panel">
+          <div class="panel-header">
+            <div>
+              <h2>24-Hour Activity Heatmap</h2>
+              <p class="panel-desc">Shows when activity happens across 4-hour blocks. Click any colored cell to inspect those exact events.</p>
+            </div>
+            <div class="heatmap-tools">
+              <div class="heatmap-legend" aria-hidden="true">
+                <span>Quiet</span>
+                <span class="leg-box leg-0"></span>
+                <span class="leg-box leg-1"></span>
+                <span class="leg-box leg-2"></span>
+                <span class="leg-box leg-3"></span>
+                <span>Busy</span>
+              </div>
+              <button id="btn-clear-heatmap-filter" class="btn btn-ghost btn-sm hidden" type="button">Clear Cell Selection</button>
+            </div>
+          </div>
+
+          <div id="heatmap-container" class="heatmap-wrap"></div>
+          <div id="heatmap-drilldown" class="drilldown hidden"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: Events Explorer -->
+      <section id="tab-events" class="tab-panel">
+        <div class="card panel">
+          <div class="panel-header">
+            <div>
+              <h2>Events Log Explorer</h2>
+              <p class="panel-desc">Browse raw logs, filter by event type, or test what happens when you add a new event.</p>
+            </div>
+            <div class="btn-group">
+              <span id="events-showing-count" class="count-pill">0 events</span>
+              <button id="btn-toggle-add-event" class="btn btn-primary btn-sm" type="button">+ Add Event</button>
+            </div>
+          </div>
+
+          <!-- Beginner Event Type Cheat Strip -->
+          <div class="legend-strip" aria-label="Event Type Guide">
+            <span class="legend-item"><span class="type-badge type-LOGIN_FAIL">LOGIN_FAIL</span> Wrong password attempt</span>
+            <span class="legend-item"><span class="type-badge type-LOGIN_OK">LOGIN_OK</span> Successful sign-in</span>
+            <span class="legend-item"><span class="type-badge type-CONN">CONN</span> Network port connection</span>
+            <span class="legend-item"><span class="type-badge type-PRIV_ESC">PRIV_ESC</span> Admin privilege elevation</span>
+          </div>
+
+          <!-- Inline Add Event Form -->
+          <form id="add-event-form" class="inline-form hidden">
+            <div class="inline-form-head">
+              <strong>Append a New Event &amp; Re-run Detection</strong>
+              <div class="preset-chips">
+                <span class="muted">Quick fill:</span>
+                <button class="chip-btn" type="button" data-ev-preset="fail">Failed Login</button>
+                <button class="chip-btn" type="button" data-ev-preset="conn">Port Probe</button>
+                <button class="chip-btn" type="button" data-ev-preset="priv">Privilege Escalation</button>
+                <button class="chip-btn" type="button" data-ev-preset="ok">Normal Login</button>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label for="ev-time">Time (HH:MM:SS)</label>
+                <input id="ev-time" type="text" placeholder="23:56:00" pattern="^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$" required />
+              </div>
+              <div class="field">
+                <label for="ev-ip">IP Address</label>
+                <input id="ev-ip" type="text" placeholder="10.0.0.15" required />
+              </div>
+              <div class="field">
+                <label for="ev-user">User (or -)</label>
+                <input id="ev-user" type="text" placeholder="admin" value="-" />
+              </div>
+              <div class="field">
+                <label for="ev-type">Event Type</label>
+                <select id="ev-type">
+                  <option value="LOGIN_FAIL">LOGIN_FAIL</option>
+                  <option value="LOGIN_OK">LOGIN_OK</option>
+                  <option value="CONN">CONN</option>
+                  <option value="PRIV_ESC">PRIV_ESC</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="ev-detail">Port / Detail</label>
+                <input id="ev-detail" type="text" placeholder="22" value="22" required />
+              </div>
+              <div class="field field-actions">
+                <button class="btn btn-primary btn-sm" type="submit">Append &amp; Scan</button>
+              </div>
+            </div>
+            <p class="form-note">Tip: The C++ sliding window expects chronological timestamps — use a time after the last event (or <code>23:56:00+</code> for the sample log).</p>
+          </form>
+
+          <!-- Search & Type Filter -->
+          <div class="toolbar">
+            <div class="search-box">
+              <input id="event-search" type="search" placeholder="Search IP, username, port, or keyword..." />
+              <button id="btn-cpp-search" class="btn btn-secondary btn-sm" type="button" title="Run Option 5 (Search events) in siem.exe">
+                C++ Exact Search
+              </button>
+              <button id="btn-clear-search" class="btn btn-ghost btn-sm hidden" type="button">Reset</button>
+            </div>
+            <div class="filter-pills" id="type-filters">
+              <button class="pill active" data-type="ALL" type="button">All Types</button>
+              <button class="pill" data-type="LOGIN_FAIL" type="button">LOGIN_FAIL</button>
+              <button class="pill" data-type="LOGIN_OK" type="button">LOGIN_OK</button>
+              <button class="pill" data-type="CONN" type="button">CONN</button>
+              <button class="pill" data-type="PRIV_ESC" type="button">PRIV_ESC</button>
+            </div>
+          </div>
+
+          <div id="search-banner" class="info-banner hidden"></div>
+
+          <div class="table-wrap table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Line</th>
+                  <th>Time</th>
+                  <th>IP Address</th>
+                  <th>User</th>
+                  <th>Event Type</th>
+                  <th>Port / Detail</th>
+                </tr>
+              </thead>
+              <tbody id="events-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: Rules & Report -->
+      <section id="tab-rules" class="tab-panel">
+        <div class="two-col">
+          <!-- Rule Editor -->
+          <div class="card panel">
+            <div class="panel-header">
+              <div>
+                <h2>Detection Rules Editor</h2>
+                <p class="panel-desc">Tweak thresholds or try a preset below, then click <strong>Save &amp; Re-run</strong>.</p>
+              </div>
+              <div class="btn-group">
+                <button id="btn-add-rule" class="btn btn-ghost btn-sm" type="button">+ Add Rule</button>
+                <button id="btn-save-rules" class="btn btn-primary btn-sm" type="button">Save &amp; Re-run</button>
+              </div>
+            </div>
+
+            <div class="preset-bar">
+              <span class="muted">Quick Presets:</span>
+              <button class="chip-btn" type="button" data-rule-preset="balanced">Balanced (Default)</button>
+              <button class="chip-btn" type="button" data-rule-preset="strict">Strict Security</button>
+              <button class="chip-btn" type="button" data-rule-preset="relaxed">Low Noise</button>
+            </div>
+
+            <div id="rules-editor-list" class="rules-editor-list"></div>
+          </div>
+
+          <!-- Incident Report -->
+          <div class="card panel">
+            <div class="panel-header">
+              <div>
+                <h2>Incident Report</h2>
+                <p class="panel-desc">Formatted summary exported by the C++ engine into <code>incident_report.txt</code>.</p>
+              </div>
+              <div class="btn-group">
+                <button id="btn-copy-report" class="btn btn-ghost btn-sm" type="button">Copy</button>
+                <button id="btn-generate-report" class="btn btn-secondary btn-sm" type="button">Generate Report</button>
+                <a id="btn-download-report" class="btn btn-primary btn-sm" href="/api/report/download" download="incident_report.txt">Download .txt</a>
+              </div>
+            </div>
+
+            <pre id="report-preview" class="report-preview">Click "Generate Report" to export and preview incident_report.txt.</pre>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer with Optional Raw C++ Output Drawer -->
+    <footer class="footer">
+      <div class="footer-row">
+        <span>Mini SIEM GUI &middot; Powered by untouched C++ CLI (<code>siem.exe</code>)</span>
+        <button id="btn-toggle-cli" class="btn btn-ghost btn-sm" type="button">Show C++ CLI Log</button>
+      </div>
+      <pre id="cli-log" class="cli-log hidden"></pre>
+    </footer>
+  </div>
+
+  <!-- Interactive IP Investigation Modal -->
+  <div id="ip-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ip-modal-title">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title-row">
+            <h2 id="ip-modal-title" class="mono">IP Investigation</h2>
+            <span id="ip-modal-status" class="status-pill"></span>
+          </div>
+          <p id="ip-modal-subtitle" class="panel-desc"></p>
+        </div>
+        <button id="btn-close-ip-modal" class="btn btn-ghost btn-sm" type="button" aria-label="Close modal">&times; Close</button>
+      </div>
+      <div id="ip-modal-body" class="modal-body"></div>
+      <div class="modal-footer">
+        <button id="btn-ip-open-events" class="btn btn-secondary btn-sm" type="button">View All in Events Explorer &rarr;</button>
+        <button id="btn-ip-done" class="btn btn-primary btn-sm" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Beginner Quick Guide Modal -->
+  <div id="guide-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="guide-modal-title">Quick Guide: How Mini SIEM Works</h2>
+          <p class="panel-desc">A plain-English cheat sheet for reading logs, rules, and risk scores.</p>
+        </div>
+        <button id="btn-close-guide" class="btn btn-ghost btn-sm" type="button" aria-label="Close guide">&times; Close</button>
+      </div>
+      <div class="modal-body guide-grid">
+        <div class="guide-section">
+          <h3>1. What is a SIEM?</h3>
+          <p>A <strong>Security Information &amp; Event Management</strong> tool collects activity logs (logins, network connections, admin actions) and looks for suspicious patterns across time.</p>
+        </div>
+        <div class="guide-section">
+          <h3>2. The 4 Detection Rules</h3>
+          <ul>
+            <li><strong>BRUTE_FORCE</strong>: Many failed logins from one IP in a short window (password guessing).</li>
+            <li><strong>TAKEOVER</strong>: Failed logins followed by a successful login from the same IP (possible breach).</li>
+            <li><strong>PORT_SCAN</strong>: One IP probing many distinct ports quickly (attacker mapping services).</li>
+            <li><strong>OFF_HOURS</strong>: Successful login during unusual night hours (e.g. 00:00–05:00).</li>
+          </ul>
+        </div>
+        <div class="guide-section">
+          <h3>3. How Risk Scores &amp; Blocking Work</h3>
+          <p>Each alert adds points to the IP: <code>LOW = 1</code>, <code>MEDIUM = 3</code>, <code>HIGH = 5</code>, <code>CRITICAL = 10</code>. Any IP reaching <strong>10 or more points</strong> is automatically marked <strong>BLOCKED</strong> and written to <code>blocklist.txt</code>.</p>
+        </div>
+        <div class="guide-section">
+          <h3>4. Interactive Tips</h3>
+          <ul>
+            <li>Click <strong>Investigate</strong> or any IP badge to see that IP's full timeline and score math.</li>
+            <li>Click any colored square in the <strong>Activity Heatmap</strong> to see events from that 4-hour block.</li>
+            <li>Experiment with presets in <strong>Rules &amp; Report</strong> and watch alerts change live!</li>
+          </ul>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-guide-ok" class="btn btn-primary btn-sm" type="button">Got it!</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
